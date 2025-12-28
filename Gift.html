@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Seni Seviyorum ❤️</title>
+<style>
+html,body{
+    margin:0;
+    padding:0;
+    overflow:hidden;
+    background:radial-gradient(circle at bottom, #200015, #000);
+    font-family:'Segoe UI', sans-serif;
+}
+canvas{
+    position:absolute;
+    top:0;left:0;
+}
+#countdown{
+    position:absolute;
+    top:40%;
+    width:100%;
+    text-align:center;
+    font-size:100px;
+    color:white;
+    z-index:10;
+}
+#centerText{
+    position:absolute;
+    top:40%;
+    width:100%;
+    text-align:center;
+    color:#ffd1dc;
+    font-size:64px;
+    text-shadow:0 0 30px #ff4d6d,0 0 80px #ff4d6d;
+    z-index:10;
+    display:none;
+}
+#subText{
+    position:absolute;
+    top:52%;
+    width:100%;
+    text-align:center;
+    color:#ffb6c1;
+    font-size:28px;
+    opacity:0;
+}
+.flower{
+    position:absolute;
+    font-size:32px;
+    animation:fall linear infinite;
+    opacity:0.9;
+}
+@keyframes fall{
+    from{transform:translateY(-10vh) rotate(0deg);}
+    to{transform:translateY(110vh) rotate(360deg);}
+}
+</style>
+</head>
+<body>
+
+<div id="countdown">3</div>
+<div id="centerText">Seni Seviyorum ❤️</div>
+<div id="subText">İyi ki varsın, kalbimin en güzel yerindesin</div>
+
+<canvas id="canvas"></canvas>
+
+<audio id="bgMusic" loop>
+  <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+/* ---------- CANVAS FIREWORKS ---------- */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+resize();
+window.addEventListener("resize", resize);
+function resize(){canvas.width=innerWidth; canvas.height=innerHeight;}
+
+let particles = [];
+
+class Particle{
+    constructor(x,y,vx,vy,color,size){
+        this.x=x; this.y=y; this.vx=vx; this.vy=vy;
+        this.life=1; this.color=color; this.size=size;
+    }
+    update(){ this.x+=this.vx; this.y+=this.vy; this.vy+=0.03; this.life-=0.008; }
+    draw(){ ctx.globalAlpha=this.life; ctx.fillStyle=this.color;
+        ctx.beginPath(); ctx.arc(this.x,this.y,this.size,0,Math.PI*2); ctx.fill();
+        ctx.globalAlpha=1;
+    }
+}
+
+function firework(x,y){
+    const colors=["#ff3366","#ff5c8a","#ffd1dc","#ffffff"];
+    for(let i=0;i<500;i++){
+        const a=Math.random()*Math.PI*2;
+        const s=Math.random()*6+2;
+        particles.push(new Particle(x,y,Math.cos(a)*s,Math.sin(a)*s,
+            colors[Math.floor(Math.random()*colors.length)],Math.random()*2+1));
+    }
+}
+
+function animate(){
+    ctx.fillStyle="rgba(0,0,0,0.2)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    particles=particles.filter(p=>p.life>0);
+    particles.forEach(p=>{ p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+}
+animate();
+
+/* ---------- FLOWERS & HEARTS ---------- */
+const emojis = ["🌹","🌸","🌺","💖","💗","💞","🌷"];
+function createFlower(){
+    const el = document.createElement("div");
+    el.className="flower";
+    el.innerText = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left=Math.random()*100+"vw";
+    el.style.animationDuration=(8+Math.random()*6)+"s";
+    el.style.fontSize=(24+Math.random()*20)+"px";
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),15000);
+}
+setInterval(createFlower,300);
+
+/* ---------- COUNTDOWN & MUSIC ---------- */
+let count = 3;
+const countdown = document.getElementById('countdown');
+const centerText = document.getElementById('centerText');
+const subText = document.getElementById('subText');
+const music = document.getElementById('bgMusic');
+music.volume = 0.2;
+music.play();
+
+let countdownInterval = setInterval(()=>{
+  count--;
+  if(count>0){
+    countdown.textContent = count;
+  } else {
+    clearInterval(countdownInterval);
+    countdown.style.display = 'none';
+    centerText.style.display = 'block';
+    subText.style.opacity = 1;
+    // Final fireworks
+    for(let i=0;i<20;i++){
+      setTimeout(()=>firework(Math.random()*canvas.width, Math.random()*canvas.height), i*200);
+    }
+    // Extra interval fireworks
+    setInterval(()=>firework(Math.random()*canvas.width, Math.random()*canvas.height),900);
+  }
+},1000);
+</script>
+
+</body>
+</html>
